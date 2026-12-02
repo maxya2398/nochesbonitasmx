@@ -1,0 +1,28 @@
+/* Seasonal layers never replace the original brand artwork or intercept controls. */
+.holiday-season .header { position: relative; padding-top: 38px; }
+.holiday-season .header::before { content: ''; position: absolute; inset: 0 0 auto; height: 27px; background: url('assets/images/brand/holiday-lights.svg') repeat-x top center / 240px 27px; pointer-events: none; }
+.holiday-season .header .brand-image { position: relative; }
+.holiday-season .header .brand-image::after { content: ''; position: absolute; width: 42px; height: 37px; left: -4px; top: -12px; background: url('assets/images/brand/holiday-hat.svg') center / contain no-repeat; transform: rotate(-16deg); pointer-events: none; }
+.holiday-season .hero { position: relative; isolation: isolate; }
+.holiday-snow { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+.holiday-snow i { position: absolute; top: -10px; left: var(--x); width: var(--size); height: var(--size); border-radius: 50%; background: var(--cielo, #8AB6DC); opacity: .55; animation: holiday-fall var(--duration) var(--delay) linear infinite; }
+@keyframes holiday-fall { from { transform: translate3d(0, -10px, 0); } to { transform: translate3d(25px, 110vh, 0); } }
+.holiday-note { margin-top: 22px; border-left: 2px solid var(--arena); padding-left: 14px; }
+.holiday-note p { font: 600 1.5rem/1.3 Caveat, cursive; color: var(--cielo-prof); margin: 0 0 8px; }
+.holiday-season .night-art { border-color: var(--arena); box-shadow: 0 0 0 7px var(--crema), 0 0 0 8px var(--arena); }
+@media (max-width: 760px) { .holiday-season .header { padding-top: 32px; } .holiday-snow i:nth-child(n+23) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .holiday-snow { display: none; } .holiday-note button { display: none; } }
+.holiday-season .portrait { position: relative; overflow: visible; }
+.holiday-season .portrait img { border-radius: 16px; }
+.holiday-season .portrait::after { content: ''; position: absolute; top: 0; left: auto; right: 10%; width: 63%; max-width: 228px; aspect-ratio: 64 / 56; background: url('assets/images/brand/holiday-hat.svg') center / contain no-repeat; transform: translateY(-53%) rotate(24deg); transform-origin: 40% 78%; pointer-events: none; }
+.holiday-season .about { padding-top: 96px; }
+@media (max-width: 760px) { .holiday-season .portrait::after { right: 12%; max-width: 189px; } }
+.holiday-season :is(.plan, .wide-plan, .product-card) { position: relative; }
+.holiday-season :is(.plan, .wide-plan, .product-card)::before { content: ''; position: absolute; top: -9px; left: 0; right: 0; height: 28px; background: url('assets/images/brand/holiday-snowcap.svg') center top / 100% 100% no-repeat; pointer-events: none; }
+.holiday-season .badge { z-index: 1; }
+.holiday-season :is(.stage-section, .guides-section, .contact) { position: relative; }
+.holiday-season :is(.stage-section, .guides-section, .contact)::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 40px; background: url('assets/images/brand/holiday-lights.svg') repeat-x top center / 300px 36px; pointer-events: none; }
+.holiday-snow i:nth-child(3n) { background: #fffdf8; box-shadow: 0 0 2px #8ab6dc; opacity: .8; }
+.holiday-season .promo-panel { border: 1px solid var(--arena); background: var(--crema); }
+.holiday-season .promo-panel::before { content: ""; display: block; height: 32px; margin: -10px 12px 15px; background: url("assets/images/brand/holiday-lights.svg") repeat-x center / 240px 27px; pointer-events: none; }
+.holiday-season .promo-discount { background: var(--cielo-prof); color: var(--luna); }

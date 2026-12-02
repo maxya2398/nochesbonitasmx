@@ -67,9 +67,9 @@ test('COP rounds base to thousands, preserves discount and monthly units', async
   assert.match(app.prices[0].innerHTML, /\$186,000/);
   assert.match(app.prices[5].innerHTML, /COP \/ mes/);
   app.promo(true);
-  assert.match(app.prices[0].innerHTML, /\$130,200/);
-  app.choose('MXN'); assert.match(app.prices[0].innerHTML, /\$588/);
-  app.choose('COP'); assert.match(app.prices[0].innerHTML, /\$130,200/);
+  assert.match(app.prices[0].innerHTML, /\$158,100/);
+  app.choose('MXN'); assert.match(app.prices[0].innerHTML, /\$714/);
+  app.choose('COP'); assert.match(app.prices[0].innerHTML, /\$158,100/);
   assert.equal(app.requests.length, 2);
   assert.equal(app.status.textContent, '');
 });
@@ -88,12 +88,12 @@ test('failed COP request does not override a later MXN choice and retries COP', 
 test('currency changes immediately without compounding conversion and maintains exact discount', async () => {
   const app = setup(); await app.resolve(); app.promo(true);
   assert.match(app.prices[0].innerHTML, /<del[^>]*>\$840<\/del>/);
-  assert.match(app.prices[0].innerHTML, /\$588/);
+  assert.match(app.prices[0].innerHTML, /\$714/);
   app.choose('USD');
-  assert.match(app.prices[0].innerHTML, /\$31.50/);
+  assert.match(app.prices[0].innerHTML, /\$38.25/);
   assert.match(app.prices[5].innerHTML, /USD \/ mes/);
   app.choose('MXN'); app.choose('USD'); app.choose('MXN');
-  assert.match(app.prices[0].innerHTML, /\$588/);
+  assert.match(app.prices[0].innerHTML, /\$714/);
   app.promo(false);
   assert.match(app.prices[0].innerHTML, /\$840/);
   assert.doesNotMatch(app.prices[0].innerHTML, /<del/);
@@ -102,7 +102,7 @@ test('currency changes immediately without compounding conversion and maintains 
 test('a late rate response does not override USD selected during loading', async () => {
   const app = setup(); app.choose('USD'); app.promo(true); await app.resolve();
   assert.equal(app.radios[1].checked, true);
-  assert.match(app.prices[0].innerHTML, /\$31.50/);
+  assert.match(app.prices[0].innerHTML, /\$38.25/);
   assert.match(app.prices[0].innerHTML, /USD/);
 });
 test('offline, invalid rates and timeout fall back to explicitly labelled USD; retry works', async () => {
@@ -115,13 +115,13 @@ test('offline, invalid rates and timeout fall back to explicitly labelled USD; r
     assert.match(app.status.textContent, /USD/);
     assert.equal(app.retry.hidden, false);
     assert.equal(app.radios[0].checked, true);
-    assert.match(app.prices[0].innerHTML, /\$31.50/);
+    assert.match(app.prices[0].innerHTML, /\$38.25/);
     app.retry.listeners.click();
     app.retry.listeners.click();
     assert.equal(app.requests.length, 2);
     await app.resolve();
     assert.equal(app.radios[0].checked, true);
-    assert.match(app.prices[0].innerHTML, /\$588/);
+    assert.match(app.prices[0].innerHTML, /\$714/);
   }
 });
 
@@ -132,10 +132,10 @@ test('mixed bases preserve exact native MXN prices and exempt digital downloads 
   assert.match(app.prices[6].innerHTML, /\$490 <span>MXN/);
   assert.doesNotMatch(app.prices[6].innerHTML, /promo-|<del/);
   assert.match(app.prices[7].innerHTML, /<del[^>]*>\$1,900<\/del>/);
-  assert.match(app.prices[7].innerHTML, /\$1,330/);
+  assert.match(app.prices[7].innerHTML, /\$1,615/);
   await app.resolve();
   assert.match(app.prices[6].innerHTML, /\$490 <span>MXN/);
-  assert.match(app.prices[7].innerHTML, /\$1,330/);
+  assert.match(app.prices[7].innerHTML, /\$1,615/);
   app.promo(false);
   assert.match(app.prices[7].innerHTML, /\$1,900 <span>MXN/);
 });
@@ -152,14 +152,14 @@ test('MXN base converts through USD without compounding and COP requires both ra
   app.promo(true);
   assert.match(app.prices[6].innerHTML, /\$109,000 <span>COP/);
   assert.doesNotMatch(app.prices[6].innerHTML, /<del/);
-  assert.match(app.prices[7].innerHTML, /\$294,700/);
+  assert.match(app.prices[7].innerHTML, /\$357,850/);
   app.choose('USD');
   assert.match(app.prices[6].innerHTML, /\$25 <span>USD/);
-  assert.match(app.prices[7].innerHTML, /\$70/);
-  assert.match(app.prices[0].innerHTML, /\$31.50/);
+  assert.match(app.prices[7].innerHTML, /\$85/);
+  assert.match(app.prices[0].innerHTML, /\$38.25/);
   app.choose('MXN');
   assert.match(app.prices[6].innerHTML, /\$490 <span>MXN/);
-  assert.match(app.prices[7].innerHTML, /\$1,330/);
+  assert.match(app.prices[7].innerHTML, /\$1,615/);
   assert.equal(app.requests.length, 2);
 });
 
@@ -169,9 +169,9 @@ test('missing MXN rate retains native prices, monthly units and last choice; USD
   await app.fail();
   assert.equal(app.radios[0].checked, true);
   assert.match(app.status.textContent, /moneda de origen/);
-  assert.match(app.prices[5].innerHTML, /\$28.*USD \/ mes/);
+  assert.match(app.prices[5].innerHTML, /\$34.*USD \/ mes/);
   assert.match(app.prices[6].innerHTML, /\$490 <span>MXN/);
-  assert.match(app.prices[7].innerHTML, /\$1,330/);
+  assert.match(app.prices[7].innerHTML, /\$1,615/);
   app.choose('USD');
   assert.equal(app.requests.length, 2);
   assert.match(app.requests[1].url, /usd\/mxn$/);

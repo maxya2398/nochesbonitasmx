@@ -40,7 +40,7 @@
       const base = currency === native ? cents : Math.round(cents / from * to / step) * step;
       const unit = currency + (node.dataset.unit || native).replace(/^[A-Z]{3}/, '');
       node.innerHTML = discounted
-        ? `<span class="promo-sr">Precio original: </span><del class="promo-original">${money(base)}</del><span class="promo-price-line"><span class="promo-sr">Con 30% de descuento: </span><strong class="promo-sale">${money(Math.round(base * 70 / 100))}</strong> <span>${unit}</span></span><span class="promo-price-note">30% de descuento · noviembre</span>`
+        ? `<span class="promo-sr">Precio original: </span><del class="promo-original">${money(base)}</del><span class="promo-price-line"><span class="promo-sr">Con 15% de descuento: </span><strong class="promo-sale">${money(Math.round(base * 85 / 100))}</strong> <span>${unit}</span></span><span class="promo-price-note">15% de descuento · diciembre</span>`
         : `${money(base)} <span>${unit}</span>`;
     });
     radios.forEach(radio => { radio.checked = radio.value === selected; });

@@ -1,8 +1,8 @@
 (() => {
   // Campaign dates are explicit: Mexico City (UTC-06:00), not the visitor's zone.
-  const starts = Date.parse('2026-11-01T00:00:00-06:00');
-  const ends = Date.parse('2026-12-01T00:00:00-06:00');
-  const seenKey = 'nbmx-november-2026-seen';
+  const starts = Date.parse('2026-12-01T00:00:00-06:00');
+  const ends = Date.parse('2027-01-01T00:00:00-06:00');
+  const seenKey = 'nbmx-december-2026-seen';
   const banner = document.querySelector('[data-promo-banner]');
   const dialog = document.querySelector('[data-promo-dialog]');
   const details = document.querySelector('[data-promo-details]');

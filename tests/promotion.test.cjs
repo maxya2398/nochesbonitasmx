@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
-const key = 'nbmx-november-2026-seen';
+const key = 'nbmx-december-2026-seen';
 function setup(time, storage = new Map(), blocked = false) {
   const make = (extra = {}) => ({
     hidden: true, innerHTML: '', textContent: '', listeners: {},
@@ -51,10 +51,10 @@ function setup(time, storage = new Map(), blocked = false) {
     get restored() { return scrollRestored; },
     update(time) { now = Date.parse(time); tick(); } };
 }
-test('November applies exactly 30 percent to all six current prices and preserves monthly unit', () => {
-  const app = setup('2026-11-12T12:00:00-06:00');
+test('December applies exactly 15 percent to all six current prices and preserves monthly unit', () => {
+  const app = setup('2026-12-12T12:00:00-06:00');
   assert.equal(app.banner.hidden, false);
-  for (const [i, amount] of ['31.50', '70', '133', '70', '168', '28'].entries()) {
+  for (const [i, amount] of ['38.25', '85', '161.50', '85', '204', '34'].entries()) {
     assert.match(app.prices[i].innerHTML, new RegExp('\\$' + amount.replace('.', '\\.')));
     assert.match(app.prices[i].innerHTML, /<del/);
   }
@@ -67,33 +67,33 @@ test('November applies exactly 30 percent to all six current prices and preserve
 });
 
 test('dismissing the banner hides it without canceling service discounts', () => {
-  const app = setup('2026-11-12T12:00:00-06:00');
+  const app = setup('2026-12-12T12:00:00-06:00');
   app.close.listeners.click();
   app.dismiss.listeners.click();
   assert.equal(app.banner.hidden, true);
-  app.update('2026-11-13T12:00:00-06:00');
+  app.update('2026-12-13T12:00:00-06:00');
   assert.equal(app.banner.hidden, true);
-  assert.match(app.prices[0].innerHTML, /31\.50/);
+  assert.match(app.prices[0].innerHTML, /38\.25/);
 });
 test('welcome is once per campaign and blocked storage does not break the offer', () => {
   const store = new Map();
-  setup('2026-11-12T12:00:00-06:00', store);
+  setup('2026-12-12T12:00:00-06:00', store);
   assert.equal(store.get(key), '1');
-  assert.equal(setup('2026-11-13T12:00:00-06:00', store).dialog.open, false);
-  assert.equal(setup('2026-11-12T12:00:00-06:00', new Map(), true).dialog.open, true);
+  assert.equal(setup('2026-12-13T12:00:00-06:00', store).dialog.open, false);
+  assert.equal(setup('2026-12-12T12:00:00-06:00', new Map(), true).dialog.open, true);
 });
 test('countdown uses Mexico City cutoff and expires an already open page', () => {
-  const app = setup('2026-11-30T23:59:00-06:00');
+  const app = setup('2026-12-31T23:59:00-06:00');
   assert.match(app.timer.innerHTML, /Quedan/);
   assert.match(app.timer.innerHTML, /00.*00.*01/);
   assert.equal((app.timer.innerHTML.match(/class="promo-time-unit"/g) || []).length, 3);
-  app.update('2026-12-01T00:00:00-06:00');
+  app.update('2027-01-01T00:00:00-06:00');
   assert.equal(app.banner.hidden, true);
   assert.equal(app.dialog.open, false);
   assert.equal(app.prices[0].innerHTML, 'original-4500');
 });
-test('outside November there is no promotion, altered price, or welcome popup', () => {
-  for (const time of ['2026-10-31T23:59:59-06:00', '2026-12-01T00:00:00-06:00', '2027-11-12T12:00:00-06:00']) {
+test('outside December there is no promotion, altered price, or welcome popup', () => {
+  for (const time of ['2026-11-30T23:59:59-06:00', '2027-01-01T00:00:00-06:00', '2027-11-12T12:00:00-06:00']) {
     const app = setup(time);
     assert.equal(app.banner.hidden, true);
     assert.equal(app.dialog.open, false);
@@ -101,7 +101,7 @@ test('outside November there is no promotion, altered price, or welcome popup', 
   }
 });
 test('campaign begins at local midnight and all real cards expose their existing base amount', () => {
-  assert.equal(setup('2026-11-01T00:00:00-06:00').banner.hidden, false);
+  assert.equal(setup('2026-12-01T00:00:00-06:00').banner.hidden, false);
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const cards = [...html.matchAll(/data-regular-cents="(\d+)"([^>]*)>\$([\d,]+)/g)];
   assert.equal(cards.length, 8);
@@ -112,4 +112,10 @@ test('campaign begins at local midnight and all real cards expose their existing
   }
   assert.match(html, /data-promo-banner[^>]*hidden/);
   assert.match(html, /role="timer" aria-live="off"/);
+});
+
+test("banner uses the December campaign label", () => {
+ const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+ assert.match(html, /promo-banner-tag">PROMOCI\u00d3N NAVIDE\u00d1A/);
+ assert.doesNotMatch(html, /BUEN FIN/);
 });

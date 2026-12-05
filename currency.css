@@ -17,7 +17,7 @@
   .currency-picker { flex-direction: column; align-items: flex-start; gap: 12px; margin-top: -14px; margin-bottom: 30px; padding-bottom: 20px; }
   .currency-detail { padding-top: 0; }
   .currency-picker fieldset { width: 100%; min-width: 0; }
-  .currency-options { width: fit-content; max-width: 100%; }
+  .currency-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: fit-content; max-width: 100%; border-radius: 24px; }
   .currency-options label { flex: 1; min-width: 0; }
   .currency-option { min-width: 0; padding-inline: 10px; gap: 6px; }
 }

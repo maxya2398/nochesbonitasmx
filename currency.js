@@ -9,6 +9,7 @@
   }));
   // Selection and fetched rate belong only to this page instance.
   let selected = picker ? 'MXN' : 'USD';
+  let manuallySelected = false;
   const exchanges = {}, pending = new Set(), failed = new Set();
   let promotion = false;
   const money = cents => new Intl.NumberFormat('es-MX', {
@@ -36,7 +37,7 @@
       if (currency === native && !discounted) { node.innerHTML = original; return; }
       // Preserve exact native prices; round only converted BASES before discounting.
       // Never convert a rendered, rounded, or discounted amount.
-      const step = currency === 'COP' ? 100000 : currency === 'USD' ? 500 : 1000;
+      const step = currency === 'COP' ? 100000 : ['USD', 'BOB'].includes(currency) ? 500 : 1000;
       const base = currency === native ? cents : Math.round(cents / from * to / step) * step;
       const unit = currency + (node.dataset.unit || native).replace(/^[A-Z]{3}/, '');
       node.innerHTML = discounted
@@ -97,11 +98,34 @@
     promotion = event.detail.active === true;
     render();
   });
+  async function detectCountry() {
+    // Cloudflare serves this same-origin endpoint; no GPS or third-party IP service.
+    // Local HTTP previews intentionally retain MXN.
+    if (typeof location === 'undefined' || location.protocol !== 'https:') return;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch('/cdn-cgi/trace', {
+        signal: controller.signal, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer'
+      });
+      if (!response.ok) return;
+      const country = (await response.text()).match(/^loc=([A-Z]{2})\r?$/m)?.[1];
+      if (manuallySelected || !country) return;
+      selected = { MX: 'MXN', US: 'USD', CO: 'COP', BO: 'BOB' }[country] || 'MXN';
+      render();
+      loadRates();
+    } catch {
+      // Detection is optional: leave the current currency usable on failure.
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
   render();
   if (!picker) return;
   picker.hidden = false;
   picker.addEventListener('change', event => {
-    if (event.target.name !== 'plan-currency' || !['MXN', 'USD', 'COP'].includes(event.target.value)) return;
+    if (event.target.name !== 'plan-currency' || !['MXN', 'USD', 'COP', 'BOB'].includes(event.target.value)) return;
+    manuallySelected = true;
     selected = event.target.value;
     render();
     loadRates();
@@ -110,4 +134,5 @@
     loadRates();
   });
   loadRates();
+  detectCountry();
 })();

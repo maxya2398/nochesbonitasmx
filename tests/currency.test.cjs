@@ -4,12 +4,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const source = () => fs.readFileSync(path.join(__dirname, '..', 'currency.js'), 'utf8');
-function setup({ mixed = false } = {}) {
+function setup({ mixed = false, geo = false } = {}) {
   const handlers = {}, requests = [], timeouts = new Map();
   const make = extra => ({ hidden: false, textContent: '', listeners: {},
     addEventListener(type, fn) { this.listeners[type] = fn; }, ...extra });
   const picker = make(), status = make(), retry = make();
-  const radios = ['MXN', 'USD', 'COP'].map(value => make({ value, checked: value === 'MXN' }));
+  const radios = ['MXN', 'USD', 'COP', 'BOB'].map(value => make({ value, checked: value === 'MXN' }));
   const prices = [4500, 10000, 19000, 10000, 24000, 4000].map((cents, i) =>
     make({ dataset: { regularCents: String(cents), unit: i === 5 ? 'USD / mes' : 'USD' }, innerHTML: 'original-' + cents }));
   if (mixed) {
@@ -26,6 +26,7 @@ function setup({ mixed = false } = {}) {
     addEventListener: (type, fn) => { handlers[type] = fn; }
   };
   const context = { document, Intl, Date, AbortController,
+    location: { protocol: geo ? "https:" : "http:" },
     setTimeout(fn) { timeouts.set(1, fn); return 1; }, clearTimeout(id) { timeouts.delete(id); },
     fetch: (url, options) => new Promise((resolve, reject) => {
       requests.push({ url, options, resolve, reject });
@@ -35,6 +36,9 @@ function setup({ mixed = false } = {}) {
   vm.runInNewContext(source(), context);
   const flush = () => new Promise(resolve => setImmediate(resolve));
   return { picker, radios, prices, status, retry, label, requests,
+    async country(text, ok = true) {
+      requests.find(r => r.url === "/cdn-cgi/trace").resolve({ ok, text: async () => text }); await flush();
+    },
     async resolve(data = { date: '2026-11-13', base: 'USD', quote: 'MXN', rate: 18.6092 }, ok = true, index = -1) {
       requests.at(index).resolve({ ok, json: async () => data }); await flush();
     },
@@ -197,4 +201,40 @@ test('a new page always resets MXN without local or session storage', async () =
   const second = setup(); await second.resolve();
   assert.equal(second.radios[0].checked, true);
   assert.doesNotMatch(source(), /localStorage|sessionStorage/);
+});
+
+
+test('BOB rounds to five bolivianos and converts both bases with discounts', async () => {
+  const app = setup({ mixed: true }); await app.resolve(); app.choose('BOB');
+  await app.resolve({ date: '2026-12-04', base: 'USD', quote: 'BOB', rate: 6.91 });
+  assert.match(app.prices[0].innerHTML, /310.*BOB/);
+  assert.match(app.prices[6].innerHTML, /180.*BOB/);
+  assert.match(app.prices[5].innerHTML, /BOB \/ mes/);
+  app.promo(true);
+  assert.match(app.prices[0].innerHTML, /263.50/);
+  assert.doesNotMatch(app.prices[6].innerHTML, /promo-sale/);
+});
+
+test('country detection selects each supported currency and defaults unknown to MXN', async () => {
+  for (const [country, currency] of Object.entries({ MX:'MXN', US:'USD', CO:'COP', BO:'BOB', ES:'MXN' })) {
+    const app = setup({ geo: true }); await app.country('fl=test\nloc=' + country + '\n');
+    assert.equal(app.radios.find(r => r.checked).value, currency);
+  }
+});
+
+test('late detection never replaces a manual selection, including MXN', async () => {
+  for (const value of ['USD', 'MXN', 'COP', 'BOB']) {
+    const app = setup({ geo: true }); app.choose(value); await app.country('loc=BO\n');
+    assert.equal(app.radios.find(r => r.checked).value, value);
+  }
+});
+
+test('invalid or failed country detection keeps MXN; a fresh visit detects again', async () => {
+  for (const [text, ok] of [['<html>loc=BO</html>', true], ['loc=BO', false], ['loc=XX', true]]) {
+    const app = setup({ geo: true }); await app.country(text, ok);
+    assert.equal(app.radios[0].checked, true);
+  }
+  const first = setup({ geo: true }); first.choose('USD'); await first.country('loc=BO');
+  const second = setup({ geo: true }); await second.country('loc=BO');
+  assert.equal(second.radios[3].checked, true);
 });
